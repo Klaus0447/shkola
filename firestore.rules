@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{d}/documents {
+    function signed() { return request.auth != null; }
+    // СМЕНИ имейла с твоя (същият като в firebase-config.js)
+    function admin() { return signed() && request.auth.token.email_verified == true && request.auth.token.email == 'tvoi.email@gmail.com'; }
+    function member(s) { return signed() && exists(/databases/$(d)/documents/members/$(s + '_' + request.auth.uid)); }
+    function T() { return get(/databases/$(d)/documents/tasks/$(request.resource.data.taskId)).data; }
+
+    match /schools/{i} { allow read: if signed(); allow write: if admin(); }
+    match /members/{i} { allow read: if signed(); allow write: if admin(); }
+    match /profiles/{u} {
+      allow read: if signed();
+      allow create, update: if signed() && request.auth.uid == u;
+      allow delete: if admin();
+    }
+    // задачите се виждат само от членовете на школата и админа
+    match /tasks/{i} { allow read: if admin() || member(resource.data.sid); allow write: if admin(); }
+    // верните отговори не се четат от никого освен админа
+    match /answers/{i} { allow read, write: if admin(); }
+    // опитите: сървърът сам проверява верността и точките
+    match /attempts/{i} {
+      allow read: if admin() || member(resource.data.sid);
+      allow delete: if admin();
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['uid','taskId','sid','n','answer','correct','pts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.n in [1, 2]
+        && member(T().sid) && request.resource.data.sid == T().sid
+        && T().get('closed', false) == false
+        && (T().get('deadline', 0) == 0 || request.time.toMillis() < T().get('deadline', 0))
+        && i == request.auth.uid + '_' + request.resource.data.taskId + (request.resource.data.n == 1 ? '_1' : '_2')
+        && (request.resource.data.n == 1 ||
+            get(/databases/$(d)/documents/attempts/$(request.auth.uid + '_' + request.resource.data.taskId + '_1')).data.correct == false)
+        && request.resource.data.correct == (request.resource.data.answer == get(/databases/$(d)/documents/answers/$(request.resource.data.taskId)).data.a)
+        && request.resource.data.pts == (request.resource.data.correct ? (request.resource.data.n == 1 ? T().p1 : T().p2) : 0);
+    }
+  }
+}
