@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<title>Школа по задачи – решавай, печели точки, класирай се</title>
+<meta name="description" content="Онлайн школа по задачи: влез с Google, решавай задачи от твоята школа, печели точки, следи класирането и си купувай аксесоари за профила.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://klaus0447.github.io/shkola/">
+<meta property="og:title" content="Школа по задачи"><meta property="og:description" content="Решавай задачи, печели точки, класирай се.">
+<!-- Search Console: постави тук тага за потвърждаване -->
+<!-- <meta name="google-site-verification" content="..."> -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f7f9fe;--grid:#d5e0f4;--sheet:#fff;--ink:#1b2545;--mu:#5c6889;--blue:#2c47c8;--blue2:#e8ecfc;--pen:#d4302c;--ok:#1f7a4d;--bad:#c4302b;--bd:#d6dff0;--r:6px}
+@media(prefers-color-scheme:dark){:root{--paper:#11162a;--grid:#1d2748;--sheet:#192039;--ink:#e7ecfb;--mu:#9ca8cb;--blue:#8da2ff;--blue2:#232d57;--pen:#ff7b73;--ok:#5bcb90;--bad:#ff8a84;--bd:#2a3459;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;font:16px/1.55 "Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:800px;margin:0 auto;padding:0 14px 56px}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px}
+h2{font-size:17px;margin:0 0 8px;letter-spacing:-.005em}
+.mark{font-family:Caveat,"Segoe Script",cursive;font-weight:700;color:var(--pen);font-size:30px;line-height:1;display:inline-block;transform:rotate(-4deg)}
+.mark.zero{opacity:.8}
+.mu{color:var(--mu);font-size:14px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 0 6px}
+.bal{display:flex;align-items:center;gap:12px}
+.hero{padding:56px 0 24px}.hero p{max-width:34em;font-size:18px;color:var(--mu);margin:0 0 22px}
+.hero .mark{font-size:84px;display:block;margin:0 0 6px;transform:rotate(-6deg)}
+.card,.task{background:var(--sheet);border:1px solid var(--bd);border-radius:var(--r);padding:16px 18px;margin-bottom:12px}
+.task{position:relative}.pts{color:var(--mu);font-size:13px;float:right;margin-left:12px}
+.tx{white-space:pre-wrap;margin:6px 0 14px;max-width:62ch}
+.stat{display:flex;align-items:center;gap:8px}
+nav{display:flex;gap:2px;margin:6px 0 16px;border-bottom:1px solid var(--bd);overflow-x:auto}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-weight:500;color:var(--mu);margin-bottom:-1px}
+nav button.on{color:var(--ink);border-bottom-color:var(--blue);background:none}
+button,select,input{font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--bd);border-radius:var(--r);padding:8px 12px}
+button{cursor:pointer;font-weight:500}button:hover:not(:disabled){border-color:var(--blue)}
+button.p,button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.ghost{background:none;border-color:transparent;color:var(--mu)}button.ghost:hover{color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+:is(button,select,input):focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:1px}
+input[type=text]{width:100%}input[type=checkbox]{accent-color:var(--blue)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>input[type=text]{flex:1;min-width:150px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:10px 8px;border-bottom:1px solid var(--bd);text-align:left}th{font-weight:500;color:var(--mu);font-size:14px}
+td:nth-child(n+3),th:nth-child(n+3){text-align:right}td:last-child{font-weight:700}
+tr.me td{background:var(--blue2)}
+.rk{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;border-radius:50%}
+.rk.r1,.rk.r2,.rk.r3{font-family:Caveat,cursive;font-weight:700;font-size:24px;color:var(--pen);border:2px solid var(--pen);transform:rotate(-5deg)}
+.av{display:inline-flex;width:32px;height:32px;border:3px solid var(--bd);border-radius:50%;align-items:center;justify-content:center;font-size:17px;vertical-align:middle;margin-right:8px;background:var(--sheet)}
+.bd{font-size:12px;background:var(--blue2);color:var(--blue);border-radius:99px;padding:2px 9px;margin-left:8px;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.it{background:var(--sheet);border:1px solid var(--bd);border-radius:var(--r);padding:14px 10px;text-align:center}.it .big{font-size:34px;margin-bottom:4px}
+.drop{border:2px dashed var(--bd);border-radius:var(--r);padding:12px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:var(--r);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.err{background:var(--bad);color:#fff}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<main id="app">
+<div class="hero">
+<h1>Школа по задачи</h1>
+<p>Решавай задачите на твоята школа, печели точки и следи класирането. Влез с Google, за да започнеш.</p>
+<noscript>Нужен е JavaScript.</noscript>
+</div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
