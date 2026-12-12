@@ -43,23 +43,22 @@ function render(force){
  const p=me();
  if(!p&&!S.admin){app.innerHTML=`<div class="card"><h1>Регистрация</h1><p class="mu">Влязъл си като ${esc(S.user.email)}. Избери име за класирането.</p><div class="row"><input type="text" id="nm" maxlength="30" value="${esc(S.user.displayName||'')}"><button class="p" data-a="reg">Запази</button></div></div>`;return}
  const tabs=[['tasks','Задачи'],['rank','Класиране'],['shop','Магазин']];if(S.admin)tabs.push(['admin','Админ']);
- let h=`<h1>Школа по задачи${S.admin?' <span class="bd">админ</span>':''}</h1>`;
- h+=`<div class="card row" style="justify-content:space-between"><div>${p?avatar(p):esc(S.user.email)}</div><div class="mu">${p?`Общо: <b>${tot(uid())}</b> · Текущо: <b>${cur(uid())}</b> т. · `:''}<button data-a="out">Изход</button></div></div>`;
+ let h=`<header class="top"><div>${p?avatar(p):esc(S.user.email)}${S.admin?'<span class="bd">админ</span>':''}</div><div class="bal">${p?`<span class="mu">общо ${tot(uid())}</span><span class="mark" title="Налични точки">${cur(uid())} т.</span>`:''}<button class="ghost" data-a="out">Изход</button></div></header>`;
  h+='<nav>'+tabs.map(([k,l])=>`<button class="${V.tab===k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')+'</nav>';
  app.innerHTML=h+({tasks:vTasks,rank:vRank,shop:vShop,admin:vAdmin}[V.tab]||vTasks)();
 }
 function vTasks(){
  let h=schoolSel();
- if(!V.school)return h+'<div class="card">Още не си добавен в школа. Свържи се с администратора.</div>';
+ if(!V.school)return h+'<div class="card">Учителят още не те е добавил в школа. Помоли го да те добави с имейла, с който си влязъл.</div>';
  const ts=Object.entries(S.tasks).filter(([,t])=>t.sid===V.school).sort((a,b)=>a[1].order-b[1].order);
- if(!ts.length)return h+'<div class="card mu">Още няма задачи.</div>';
+ if(!ts.length)return h+'<div class="card mu">Задачите ще се появят тук, когато учителят ги добави.</div>';
  ts.forEach(([id,t],i)=>{
   const a1=S.att[uid()+'_'+id+'_1'],a2=S.att[uid()+'_'+id+'_2'],r=a2||a1,f=V.fb[id]||'';let st;
   if(S.admin)st='<span class="mu">Администраторът не решава задачи.</span>';
-  else if(r&&r.correct)st=`<span class="ok">✓ Решена от ${r.n}. опит: +${r.pts} т.</span>`;
-  else if(a2)st='<span class="bad">✗ Не е решена (опитите са изчерпани)</span>';
+  else if(r&&r.correct)st=`<div class="stat"><span class="mark">+${r.pts}</span><span class="ok">Решена от ${r.n}. опит</span></div>`;
+  else if(a2)st='<div class="stat"><span class="mark zero">0</span><span class="bad">Опитите са изчерпани</span></div>';
   else st=`<div class="row"><input type="text" id="in-${id}" placeholder="Отговор" autocomplete="off"><button class="p" data-a="ans" data-v="${id}">Изпрати</button></div><div class="mu">${a1?'Втори и последен опит':'Първи опит'}${f?` · <span class="bad">${esc(f)}</span>`:''}</div>`;
-  h+=`<div class="card"><span class="pts">1. опит: ${t.p1} т. · 2. опит: ${t.p2} т.</span><h2>Задача ${i+1}</h2><div class="tx">${esc(t.text)}</div>${st}</div>`;
+  h+=`<article class="task"><div class="pts">1. опит ${t.p1} т. · 2. опит ${t.p2} т.</div><h2>Задача ${i+1}</h2><div class="tx">${esc(t.text)}</div>${st}</article>`;
  });
  return h;
 }
@@ -67,7 +66,7 @@ function vRank(){
  let h=schoolSel();if(!V.school)return h+'<div class="card">Няма школа.</div>';
  const f=V.metric==='cur'?cur:tot,m=members(V.school).sort((a,b)=>f(b[0])-f(a[0])||a[1].name.localeCompare(b[1].name));
  h+=`<div class="row" style="margin-bottom:10px"><button class="${V.metric==='cur'?'on':''}" data-a="met" data-v="cur">Текущо</button><button class="${V.metric==='tot'?'on':''}" data-a="met" data-v="tot">Общо</button><span class="mu">Текущо = общо − похарчено в магазина</span></div>`;
- return h+'<div class="card wrap"><table><tr><th>#</th><th>Участник</th><th>Общо</th><th>Текущо</th></tr>'+(m.map(([u,p],i)=>`<tr class="${S.user&&u===uid()?'me':''}"><td>${i+1}</td><td>${avatar(p)}</td><td>${tot(u)}</td><td>${cur(u)}</td></tr>`).join('')||'<tr><td colspan="4" class="mu">Още няма участници.</td></tr>')+'</table></div>';
+ return h+'<div class="card wrap"><table><tr><th>#</th><th>Участник</th><th>Общо</th><th>Текущо</th></tr>'+(m.map(([u,p],i)=>`<tr class="${S.user&&u===uid()?'me':''}"><td><span class="rk r${i+1}">${i+1}</span></td><td>${avatar(p)}</td><td>${tot(u)}</td><td>${cur(u)}</td></tr>`).join('')||'<tr><td colspan="4" class="mu">Още няма участници.</td></tr>')+'</table></div>';
 }
 function vShop(){
  const p=me();if(!p)return '<div class="card mu">Магазинът е за регистрирани участници.</div>';
@@ -86,7 +85,7 @@ function vAdmin(){
  h+=`<div class="card wrap"><h2>Регистрирани участници (${ps.length})</h2>`+(ids.length?'<table>'+ps.map(([u,p])=>`<tr><td>${esc(p.name)}</td><td>${ids.map(i=>`<label style="margin-right:10px"><input type="checkbox" data-ch="enr" data-u="${u}" data-s="${i}"${S.members[i+'_'+u]?' checked':''}> ${esc(S.schools[i].name)}</label>`).join('')}</td></tr>`).join('')+'</table>':'<span class="mu">Първо създай школа.</span>')+'</div>';
  if(!ids.length)return h;
  if(!ids.includes(V.school))V.school=ids[0];
- h+=`<div class="card"><h2>Качване на задачи</h2><div class="row" style="margin-bottom:8px">Школа: ${sel('school',ids.map(i=>[i,S.schools[i].name]),V.school)}<input type="file" accept=".txt,.md,text/plain" data-ch="file"></div><div class="mu">Текстов файл. Всяка задача започва с номер („1.“, „Задача 2:“). В края ѝ: <code>Отговор: …</code> и по желание <code>Точки: 10/5</code> (първи/втори опит; по подразбиране 10/5).</div>`;
+ h+=`<div class="card"><h2>Качване на задачи</h2><div class="row drop" style="margin-bottom:10px">Школа: ${sel('school',ids.map(i=>[i,S.schools[i].name]),V.school)}<input type="file" accept=".txt,.md,text/plain" data-ch="file"></div><div class="mu">Текстов файл. Всяка задача започва с номер („1.“, „Задача 2:“). В края ѝ: <code>Отговор: …</code> и по желание <code>Точки: 10/5</code> (първи/втори опит; по подразбиране 10/5).</div>`;
  if(V.draft){const d=V.draft,ok=d.filter(t=>t.ans);h+=`<p><b>Намерени: ${d.length}</b>${ok.length<d.length?` · <span class="bad">${d.length-ok.length} без „Отговор:“ няма да се добавят</span>`:''}</p>`+d.map((t,i)=>`<div class="mu">${i+1}. ${esc(t.title)} — ${t.p1}/${t.p2} т.${t.ans?'':' ⚠'}</div>`).join('')+`<p><button class="p" data-a="pub"${ok.length?'':' disabled'}>Добави ${ok.length} задачи</button></p>`}
  h+='</div>';
  const ts=Object.entries(S.tasks).filter(([,t])=>t.sid===V.school).sort((a,b)=>a[1].order-b[1].order),m=members(V.school);
@@ -106,8 +105,8 @@ async function act(a,v){
  else if(a==='ans'){
   const el=document.getElementById('in-'+v),val=norm(el.value),t=S.tasks[v];if(!val)return;
   const n=S.att[uid()+'_'+v+'_1']?2:1,ref=doc(db,'attempts',uid()+'_'+v+'_'+(n===1?'1':'2')),base={uid:uid(),taskId:v,sid:t.sid,n,answer:val};
-  try{await setDoc(ref,{...base,correct:true,pts:n===1?t.p1:t.p2});V.fb[v]=''}
-  catch{await setDoc(ref,{...base,correct:false,pts:0});V.fb[el.id.slice(3)]='Грешен отговор.'}
+  try{await setDoc(ref,{...base,correct:true,pts:n===1?t.p1:t.p2});V.fb[v]='';toast('Верен отговор: +'+(n===1?t.p1:t.p2)+' т.')}
+  catch{await setDoc(ref,{...base,correct:false,pts:0});V.fb[el.id.slice(3)]=n===1?'Грешно. Остава още един опит.':'Грешно. Опитите са изчерпани.'}
  }
  else if(a==='buy'){const i=IT[v];if(!i||cur(uid())<i.c||(p.items||[]).includes(v))return;await saveP({...p,items:[...(p.items||[]),v],spent:(p.spent||0)+i.c,eq:{...p.eq,[i.t]:v}})}
  else if(a==='eq'){const i=IT[v],eq={...p.eq};if(eq[i.t]===v)delete eq[i.t];else eq[i.t]=v;await saveP({...p,eq})}
@@ -121,7 +120,8 @@ async function act(a,v){
  }
  render(true);
 }
-const fail=x=>alert('Грешка: '+(x&&x.message||x));
+const toast=(m,err)=>{const t=document.getElementById('toast');t.textContent=m;t.className='show'+(err?' err':'');clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',3200)};
+const fail=x=>toast('Нещо се обърка: '+(x&&x.message||x),1);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b.dataset.v).catch(fail)});
 document.addEventListener('change',async e=>{
  const t=e.target,k=t.dataset.ch;if(!k)return;
@@ -154,7 +154,7 @@ const app=document.getElementById('app');
 onAuthStateChanged(auth,u=>{
  S.user=u;
  if(!u){
-  app.innerHTML=`<div class="card"><h1>Школа по задачи</h1><p>Платформа за школи: получаваш задачи от своя преподавател, решаваш ги онлайн с по два опита, печелиш точки, следиш класирането на школата и харчиш точките за аксесоари към профила си.</p><button class="p" id="gl">Вход с Google</button></div>`;
+  app.innerHTML=`<div class="hero"><span class="mark" aria-hidden="true">+10</span><h1>Школа по задачи</h1><p>Решавай задачите на твоята школа, печели точки и следи класирането. С точките купуваш аксесоари за профила си.</p><button class="p" id="gl">Влез с Google</button></div>`;
   document.getElementById('gl').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(fail);
   return;
  }
