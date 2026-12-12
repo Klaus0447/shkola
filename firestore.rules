@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{d}/documents {
     function signed() { return request.auth != null; }
     // СМЕНИ имейла с твоя (същият като в firebase-config.js)
-    function admin() { return signed() && request.auth.token.email_verified == true && request.auth.token.email == 'tvoi.email@gmail.com'; }
+    function admin() { return signed() && request.auth.token.email_verified == true && request.auth.token.email == 'gabigabigavazkii@gmail.com'; }
     function member(s) { return signed() && exists(/databases/$(d)/documents/members/$(s + '_' + request.auth.uid)); }
     function T() { return get(/databases/$(d)/documents/tasks/$(request.resource.data.taskId)).data; }
 
